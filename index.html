@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSN-Industrial-Network</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Oswald:wght@300;500;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d1117; /* GitHub Dark Dimmed style */
+            --panel-bg: #161b22;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-sync: #2ea043; /* PTP Sync Green */
+            --accent-control: #1f6feb; /* Industrial Blue */
+            --accent-latency: #da3633; /* Critical Alert Red */
+            --border-color: #30363d;
+            --code-bg: #0d1117;
+            --code-text: #a5d6ff;
+            
+            --font-display: 'Oswald', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-zh: 'Noto Sans TC', sans-serif;
+            
+            --max-width: 950px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-zh);
+            line-height: 2.1;
+            background-image: 
+                linear-gradient(rgba(31, 111, 235, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(31, 111, 235, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        .syntax-keyword { color: #ff7b72; font-weight: bold; }
+        .syntax-function { color: #d2a8ff; }
+        .syntax-string { color: #a5d6ff; }
+        .syntax-comment { color: #8b949e; font-style: italic; }
+        .syntax-class { color: #ffa657; }
+
+        .layout {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Nav */
+        .site-nav {
+            padding: 1.2rem 0;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-brand {
+            font-family: var(--font-mono);
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-brand::before {
+            content: '[TSN]';
+            color: var(--accent-control);
+        }
+
+        /* Header */
+        .article-container {
+            width: 100%;
+            max-width: var(--max-width);
+            margin: 6rem auto;
+            padding: 0 2rem;
+        }
+
+        .sync-status {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent-sync);
+            border: 1px solid var(--accent-sync);
+            padding: 0.3rem 0.8rem;
+            display: inline-block;
+            margin-bottom: 2rem;
+            background: rgba(46, 160, 67, 0.1);
+        }
+
+        .article-title {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 2rem;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .article-subtitle {
+            font-family: var(--font-zh);
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+            line-height: 1.8;
+            padding-left: 1.5rem;
+            border-left: 4px solid var(--accent-control);
+        }
+
+        /* Content */
+        .content {
+            font-size: 1.15rem;
+            color: var(--text-primary);
+        }
+
+        .content h2 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--accent-control);
+            margin-top: 5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .content h2::before {
+            content: '#';
+            color: var(--accent-sync);
+        }
+
+        .content p {
+            margin-bottom: 2.5rem;
+            text-align: justify;
+            text-justify: inter-ideograph;
+        }
+
+        .content strong {
+            color: #fff;
+            background: rgba(31, 111, 235, 0.2);
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+
+        /* Time Schedule Visual */
+        .schedule-visual {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 3rem;
+            margin: 4rem 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timeline-track {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .track-label {
+            width: 80px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .time-slots {
+            flex-grow: 1;
+            height: 40px;
+            display: flex;
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .slot {
+            height: 100%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slot::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+            background-size: 200% 100%;
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+        .slot-critical { background: var(--accent-control); width: 20%; border-right: 1px solid #000; }
+        .slot-be { background: #21262d; width: 80%; opacity: 0.5; }
+        .slot-closed { background: #000; width: 100%; position: relative; }
+        .slot-closed::before { content: 'GATE CLOSED'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 0.7rem; color: var(--accent-latency); }
+
+        .cursor-line {
+            position: absolute;
+            top: 0; left: 30%;
+            width: 2px; height: 100%;
+            background: var(--accent-sync);
+            z-index: 10;
+            box-shadow: 0 0 10px var(--accent-sync);
+            animation: sweep 4s infinite linear;
+        }
+
+        @keyframes sweep { 0% { left: 100px; } 100% { left: calc(100% - 20px); } }
+
+        /* Figures */
+        figure {
+            margin: 5rem 0;
+            background: #010409;
+            border: 1px solid var(--border-color);
+            position: relative;
+            border-radius: 6px;
+        }
+
+        figure::after {
+            content: 'IEEE 802.1Qbv GCL';
+            position: absolute;
+            bottom: 10px; left: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-control);
+            background: rgba(31, 111, 235, 0.1);
+            padding: 4px 10px;
+            border: 1px solid var(--accent-control);
+            border-radius: 4px;
+        }
+
+        figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0.8;
+            filter: grayscale(0.2) contrast(1.1);
+        }
+
+        figcaption {
+            padding: 1rem;
+            font-family: var(--font-zh);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: #161b22;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Code */
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            margin: 4rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            border-radius: 6px;
+        }
+
+        .code-header {
+            padding: 0.8rem 1.5rem;
+            background: #161b22;
+            color: var(--accent-control);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .code-content {
+            padding: 2rem;
+            overflow-x: auto;
+            color: var(--code-text);
+        }
+
+        /* Footer */
+        .site-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding: 5rem 0;
+            background: #0d1117;
+            font-family: var(--font-zh);
+        }
+
+        .footer-content {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3rem;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .footer-col a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .footer-col a:hover { color: var(--accent-control); padding-left: 5px; }
+
+        /* Cookie Banner */
+        .cookie-banner {
+            position: fixed; bottom: 20px; right: 20px;
+            width: 380px;
+            background: #161b22;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            z-index: 999;
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            border-radius: 6px;
+        }
+
+        .cookie-banner.visible { transform: translateY(0); }
+        
+        .cookie-title {
+            color: var(--accent-sync);
+            font-family: var(--font-display);
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cookie-title::before { content: '●'; font-size: 0.8em; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .cookie-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .cookie-btn {
+            width: 100%;
+            background: var(--accent-control);
+            color: #fff;
+            border: none;
+            padding: 0.6rem;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .cookie-btn:hover { background: #1158c7; }
+
+        @media (max-width: 768px) {
+            .article-title { font-size: 2.2rem; }
+            .footer-content { grid-template-columns: 1fr; gap: 2rem; }
+            .cookie-banner { width: calc(100% - 40px); left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="site-nav">
+        <a href="#" class="nav-brand">IIoT<span>.NETWORK</span></a>
+    </nav>
+
+    <div class="layout">
+        <main class="article-container">
+            <header class="article-header">
+                <span class="sync-status">PTP OFFSET: &lt; 50ns</span>
+                <h1 class="article-title">TSN-Industrial-Network</h1>
+                <div class="article-subtitle">
+                    工業物聯網（IIoT）中的時間敏感網路（TSN）：細分領域內的時鐘同步（PTP）、門控調度（TAS）與流量整形技術實踐
+                </div>
+            </header>
+
+            <article class="content">
+                <h2>01 // 確定性網路的基石：為何需要 TSN？</h2>
+                <p>在傳統的乙太網中，數據包的傳輸就像是寄信，雖然大部分時候能送達，但無法保證確切的時間。然而，在工業自動化控制、機器人協作或自動駕駛等領域，**確定性（Determinism）**是生死攸關的。如果控制指令延遲了幾毫秒，可能導致機械臂碰撞或生產線停機。</p>
+                <p>**時間敏感網路（Time Sensitive Networking, TSN）**是一組 IEEE 802.1 標準，旨在為標準乙太網賦予“硬實時”能力。它打破了 IT（信息技術）與 OT（運營技術）的隔閡，允許實時控制數據（Critical Traffic）與普通背景數據（Best Effort Traffic）在同一條網線上共存，而不會相互干擾。</p>
+
+                <div class="schedule-visual">
+                    <div class="cursor-line"></div>
+                    <div class="timeline-track">
+                        <div class="track-label">QUEUE 7 (ST)</div>
+                        <div class="time-slots">
+                            <div class="slot slot-critical"></div>
+                            <div class="slot slot-closed"></div>
+                            <div class="slot slot-critical"></div>
+                        </div>
+                    </div>
+                    <div class="timeline-track">
+                        <div class="track-label">QUEUE 0 (BE)</div>
+                        <div class="time-slots">
+                            <div class="slot slot-closed"></div>
+                            <div class="slot slot-be"></div>
+                            <div class="slot slot-closed"></div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 10px; font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.8rem;">
+                        CYCLE TIME: 1000 µs | GUARD BAND: 5 µs
+                    </div>
+                </div>
+
+                <h2>02 // 納秒級同步：IEEE 802.1AS (gPTP)</h2>
+                <p>要在分佈式系統中實現協同工作，首要任務是讓所有設備“對錶”。TSN 採用了**IEEE 802.1AS**標準（gPTP），這是一種基於 PTP（IEEE 1588）的簡化與優化版本。它通過在主時鐘（Grandmaster）和從時鐘之間交換帶有精確時間戳的報文，計算出傳輸路徑延遲和時鐘頻率偏差。</p>
+                <p>在硬體層面，以太網 PHY 芯片會記錄報文離開和到達的精確時刻，消除了操作系統堆棧帶來的抖動。經過多跳交換機後，整個網絡的同步誤差可以控制在 **1 微秒**甚至 **100 納秒**以內，為後續的時間調度提供了統一的時間基準。</p>
+
+                <figure>
+                    <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=1200&auto=format&fit=crop" alt="Industrial Switch Network" onerror="this.onerror=null;this.src='https://picsum.photos/1200/600?random=505';">
+                    <figcaption>
+                        FIGURE 1. 支援 TSN 的工業交換機拓撲與同步狀態監控
+                    </figcaption>
+                </figure>
+
+                <h2>03 // 流量的紅綠燈：門控調度（TAS）</h2>
+                <p>TSN 的核心機制是 **IEEE 802.1Qbv 時間感知整形器（TAS）**。它就像是十字路口的紅綠燈，通過**門控列表（Gate Control List, GCL）**週期性地開啟或關閉特定優先級隊列的閘門。</p>
+                <p>在一個調度週期內，TSN 交換機會預留專屬的時間窗口（Time Slot）給高優先級的控制數據（ST, Scheduled Traffic），此時低優先級隊列的閘門被強制關閉。為了防止低優先級的長幀在窗口關閉前傳輸不完而“闖紅燈”，TAS 還引入了**保護帶（Guard Band）**機制，或者使用 **802.1Qbu 幀搶佔**技術，將長幀切片傳輸，確保實時數據擁有絕對的優先路權。</p>
+
+                <h2>04 // 門控列表仿真代碼</h2>
+                <p>以下 Python 代碼模擬了一個簡單的 TAS 調度器。它根據定義的門控列表（GCL）和當前週期時間，判斷某個時刻哪些優先級隊列是開啟的，並可視化時間窗口的分配。</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>TAS_Scheduler.py</span>
+                        <span>PYTHON 3.9</span>
+                    </div>
+                    <div class="code-content">
+<pre><span class="syntax-keyword">class</span> <span class="syntax-class">GateControlList</span>:
+    <span class="syntax-keyword">def</span> <span class="syntax-function">__init__</span>(self, cycle_time_us):
+        self.cycle_time = cycle_time_us
+        self.entries = [] <span class="syntax-comment"># List of (duration, gate_states_bitmask)</span>
+
+    <span class="syntax-keyword">def</span> <span class="syntax-function">add_entry</span>(self, duration_us, open_queues):
+        <span class="syntax-string">"""
+        open_queues: List of queue indices (0-7) to be OPEN.
+        Others will be CLOSED.
+        """</span>
+        bitmask = <span class="syntax-number">0</span>
+        <span class="syntax-keyword">for</span> q <span class="syntax-keyword">in</span> open_queues:
+            bitmask |= (<span class="syntax-number">1</span> << q)
+        self.entries.<span class="syntax-function">append</span>((duration_us, bitmask))
+
+    <span class="syntax-keyword">def</span> <span class="syntax-function">get_gate_state</span>(self, current_time_us):
+        <span class="syntax-string">"""Determine gate state at a specific time within cycle"""</span>
+        t_mod = current_time_us % self.cycle_time
+        elapsed = <span class="syntax-number">0</span>
+        
+        <span class="syntax-keyword">for</span> duration, mask <span class="syntax-keyword">in</span> self.entries:
+            <span class="syntax-keyword">if</span> elapsed <= t_mod < elapsed + duration:
+                <span class="syntax-keyword">return</span> mask
+            elapsed += duration
+            
+        <span class="syntax-keyword">return</span> <span class="syntax-number">0</span> <span class="syntax-comment"># Default closed if configuration gap</span>
+
+<span class="syntax-keyword">def</span> <span class="syntax-function">visualize_schedule</span>(gcl, simulation_steps):
+    <span class="syntax-class">print</span>(<span class="syntax-string">f"--- TAS Schedule (Cycle: {gcl.cycle_time}us) ---"</span>)
+    <span class="syntax-class">print</span>(<span class="syntax-string">"Time(us) | Q7(Critical) | Q0(BestEffort)"</span>)
+    <span class="syntax-class">print</span>(<span class="syntax-string">"------------------------------------------"</span>)
+    
+    <span class="syntax-keyword">for</span> t <span class="syntax-keyword">in</span> range(<span class="syntax-number">0</span>, simulation_steps, <span class="syntax-number">100</span>):
+        mask = gcl.<span class="syntax-function">get_gate_state</span>(t)
+        
+        <span class="syntax-comment"># Check bit 7 (Queue 7) and bit 0 (Queue 0)</span>
+        q7_state = <span class="syntax-string">"OPEN"</span> <span class="syntax-keyword">if</span> (mask & (<span class="syntax-number">1</span><<7)) <span class="syntax-keyword">else</span> <span class="syntax-string">"CLOSED"</span>
+        q0_state = <span class="syntax-string">"OPEN"</span> <span class="syntax-keyword">if</span> (mask & (<span class="syntax-number">1</span><<0)) <span class="syntax-keyword">else</span> <span class="syntax-string">"CLOSED"</span>
+        
+        <span class="syntax-class">print</span>(<span class="syntax-string">f"{t:04d}     | {q7_state:8s}     | {q0_state:8s}"</span>)
+
+<span class="syntax-comment"># Simulation Setup</span>
+<span class="syntax-comment"># Cycle: 1000us</span>
+<span class="syntax-comment"># 0-200us:   Critical Traffic Only (Q7 Open)</span>
+<span class="syntax-comment"># 200-210us: Guard Band (All Closed)</span>
+<span class="syntax-comment"># 210-1000us: Best Effort Traffic (Q0 Open)</span>
+scheduler = <span class="syntax-class">GateControlList</span>(cycle_time_us=<span class="syntax-number">1000</span>)
+scheduler.<span class="syntax-function">add_entry</span>(<span class="syntax-number">200</span>, [<span class="syntax-number">7</span>])       <span class="syntax-comment"># Window 1</span>
+scheduler.<span class="syntax-function">add_entry</span>(<span class="syntax-number">10</span>, [])         <span class="syntax-comment"># Guard Band</span>
+scheduler.<span class="syntax-function">add_entry</span>(<span class="syntax-number">790</span>, [<span class="syntax-number">0</span>, <span class="syntax-number">1</span>, <span class="syntax-number">2</span>]) <span class="syntax-comment"># Window 2</span>
+
+<span class="syntax-function">visualize_schedule</span>(scheduler, simulation_steps=<span class="syntax-number">1200</span>)</pre>
+                    </div>
+                </div>
+
+                <h2>結語：工業 4.0 的神經網絡</h2>
+                <p>TSN 技術的成熟標誌著工業通訊進入了一個新紀元。它不僅解決了實時性問題，更重要的是它基於開放的標準乙太網，使得從傳感器到雲端的“一網到底”成為可能。隨著 5G 與 TSN 的融合（5G TSN Bridge），未來的智慧工廠將擁有更加靈活、無線且確定性的神經網絡。</p>
+            </article>
+        </main>
+    </div>
+
+    <div class="cookie-banner">
+        <div class="cookie-title">
+            NETWORK SYNC ACTIVE
+        </div>
+        <div class="cookie-text">
+            Precision Time Protocol (PTP) requires cookies to maintain clock offset history.
+        </div>
+        <button class="cookie-btn" onclick="acceptCookies()">SYNC & ACCEPT</button>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>IIoT.NETWORK</h4>
+                <a href="#">IEEE 802.1AS</a>
+                <a href="#">IEEE 802.1Qbv</a>
+                <a href="#">DetNet</a>
+            </div>
+            <div class="footer-col">
+                <h4>Ecosystem</h4>
+                <a href="#">Switch Gear</a>
+                <a href="#">PLC Controllers</a>
+                <a href="#">Edge Computing</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company & Legal</h4>
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact</a>
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="cookie.html">Cookie Policy</a>
+            </div>
+            <div class="footer-col">
+                <h4>Standards</h4>
+                <a href="#">Avnu Alliance</a>
+                <a href="#">IIC Testbed</a>
+                <a href="#">OPC UA TSN</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function acceptCookies() {
+            const banner = document.querySelector('.cookie-banner');
+            banner.classList.remove('visible');
+            setTimeout(() => {
+                console.log('PTP Sync initiated. Offset: 12ns');
+            }, 500);
+            localStorage.setItem('cookiesAccepted_v45', 'true');
+        }
+
+        setTimeout(() => {
+            if (!localStorage.getItem('cookiesAccepted_v45')) {
+                document.querySelector('.cookie-banner').classList.add('visible');
+            }
+        }, 1000);
+
+        (function(){
+            function syncTitle(){
+                var t = document.querySelector('.article-title');
+                if (t) document.title = (t.textContent || '').trim();
+            }
+            syncTitle();
+        })();
+    </script>
+</body>
+</html>
